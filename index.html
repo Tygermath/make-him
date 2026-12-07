@@ -341,7 +341,6 @@ function go(level) {
   s.solved = false;
   s.lens = null;
   if (level === 4) newQuiz();
-  if (level === 1) s.lens = lensHome();
   render();
   window.scrollTo(0, 0);
 }
@@ -361,7 +360,7 @@ function render() {
     const faces = Object.entries(FACES).map(([k, v]) => `<button data-pick="face" data-v="${k}" class="${s.face === k ? "on" : ""}" aria-label="${v}"><svg viewBox="-18 -28 36 64">${hair(k)}${face(k)}</svg></button>`).join("");
     p.innerHTML = `<div class="card"><h2>關卡1:造型選擇</h2><h3>身材</h3><div class="bodies">${Object.entries(BODY_ICONS).map(([k, v]) => `<button data-pick="body" data-v="${k}" class="${s.body === k ? "on" : ""}" aria-label="${BODIES[k].name}"><svg viewBox="0 0 40 80" fill="currentColor">${v}</svg></button>`).join("")}</div><h3>臉</h3><div class="faces">${faces}</div><h3>上衣</h3>${choices("top", TOPS)}<h3>長褲</h3>${choices("pants", PANTS)}<div class="row"><button class="primary" data-go="1">造型完成,下一關 →</button></div></div>`;
   } else if (s.level === 1) {
-    p.innerHTML = `<div class="card"><h2>關卡2:鞋子高度</h2><p>增加鞋子的高度,調整到自己喜歡的樣貌。長褲會自動覆蓋鞋子。拖曳透視鏡,可以看到藏在褲管裡的鞋跟和腳底。</p>${slider("shoe", 2, 30, .5, s.shoe, "鞋子高度")}<div class="row"><button class="primary" id="confirm">確定</button></div></div><div id="quiz"></div>`;
+    p.innerHTML = `<div class="card"><h2>關卡2:鞋子高度</h2><p>增加鞋子的高度,調整到自己喜歡的樣貌。長褲會自動覆蓋鞋子。想看藏在褲管裡的鞋跟和腳底,可以從工具箱叫出透視鏡。</p>${slider("shoe", 2, 30, .5, s.shoe, "鞋子高度")}<div class="row"><button class="primary" id="confirm">確定</button></div></div><div id="quiz"></div>`;
     if (s.quiz) renderQuiz();
   } else if (s.level === 2) {
     p.innerHTML = `<div class="card"><h2>關卡3:褲子上緣</h2><p>調整褲子上緣的高度,調整到自己喜歡的樣貌。</p>${slider("waist", .46, .68, .005, s.waistRatio, "褲子上緣高度")}<div class="row"><button class="primary" id="confirm">確定</button></div></div><div id="quiz"></div>`;
