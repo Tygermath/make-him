@@ -717,7 +717,7 @@ function question(id) {
 
 function addQuizCard(html) {
   const box = $("#quiz");
-  box.querySelectorAll(".ra").forEach((el) => {
+  box.querySelectorAll(".resp .ra").forEach((el) => {
     const card = el.closest(".card");
     card.querySelector(".fb").remove();
     card.append(el);
