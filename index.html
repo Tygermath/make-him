@@ -238,13 +238,13 @@ function chantStrokes() {
   const plus = (x, yy) => [pen(`M${x - 2.4} ${yy}H${x + 2.4}`), pen(`M${x} ${yy - 2.4}V${yy + 2.4}`)];
   const equals = (x, yy) => [pen(`M${x - 2.4} ${yy - 1.2}H${x + 2.4}`), pen(`M${x - 2.4} ${yy + 1.4}H${x + 2.4}`)];
   return [
-    tick(x0, y), line(x0, x1, y, INK.one), tick(x1, y), ...word("小片", (x0 + x1) / 2 - 7, 6, INK.one),
-    line(x1, x2, y, INK.r), tick(x2, y), ...word("大片", (x1 + x2) / 2 - 7, 6, INK.r),
+    tick(x0, y), line(x0, x1, y, INK.one), tick(x1, y), ...word("小段", (x0 + x1) / 2 - 7, 6, INK.one),
+    line(x1, x2, y, INK.r), tick(x2, y), ...word("大段", (x1 + x2) / 2 - 7, 6, INK.r),
     arc(x0, x2, y + 2, 10, INK.all), ...word("全體", 43, 26.5, INK.all),
-    ...word("小片", 16, 38, INK.one), ...plus(34, 41.5), ...word("大片", 38, 38, INK.r), ...equals(58, 41.5), ...word("全體", 64, 38, INK.all),
-    ...word("小片", 28, 49.5, INK.one), pen("M27 58.6Q35 58.2 43 58.6"), ...word("大片", 28, 60.5, INK.r),
+    ...word("小段", 16, 38, INK.one), ...plus(34, 41.5), ...word("大段", 38, 38, INK.r), ...equals(58, 41.5), ...word("全體", 64, 38, INK.all),
+    ...word("小段", 28, 49.5, INK.one), pen("M27 58.6Q35 58.2 43 58.6"), ...word("大段", 28, 60.5, INK.r),
     ...equals(50, 58.6),
-    ...word("大片", 58, 49.5, INK.r), pen("M57 58.6Q65 58.2 73 58.6"), ...word("全體", 58, 60.5, INK.all)
+    ...word("大段", 58, 49.5, INK.r), pen("M57 58.6Q65 58.2 73 58.6"), ...word("全體", 58, 60.5, INK.all)
   ];
 }
 
@@ -294,7 +294,7 @@ function playImagination(kind) {
 }
 for (const b of document.querySelectorAll("[data-eu]")) b.addEventListener("click", () => playImagination(b.dataset.eu));
 function reset() {
-  s = { level: 0, reached: 0, done: [], seen: [], body: "male", face: "boy1", top: "tee", pants: "jeans", shoe: 3, waistRatio: .54, quiz: null, dims: {}, solved: false, lens: null };
+  s = { level: 0, reached: 0, done: [], seen: [], frozen: [], body: "male", face: "boy1", top: "tee", pants: "jeans", shoe: 3, waistRatio: .54, quiz: null, dims: {}, solved: false, lens: null };
 }
 
 const r1d = (v) => Math.round(v * 10) / 10;
@@ -576,18 +576,27 @@ function render() {
     const faces = Object.entries(FACES).map(([k, v]) => `<button data-pick="face" data-v="${k}" class="${s.face === k ? "on" : ""}" aria-label="${v}"><svg viewBox="-18 -28 36 64">${hair(k)}${face(k)}</svg></button>`).join("");
     p.innerHTML = `<div class="card"><h2>關卡1:造型選擇</h2><h3>身材</h3><div class="bodies">${Object.entries(BODY_ICONS).map(([k, v]) => `<button data-pick="body" data-v="${k}" class="${s.body === k ? "on" : ""}" aria-label="${BODIES[k].name}"><svg viewBox="0 0 40 80" fill="currentColor">${v}</svg></button>`).join("")}</div><h3>臉</h3><div class="faces">${faces}</div><h3>上衣</h3>${choices("top", TOPS)}<h3>長褲</h3>${choices("pants", PANTS)}<div class="row"><button class="primary" data-go="1">造型完成,下一關 →</button></div></div>`;
   } else if (s.level === 1) {
-    p.innerHTML = `<div class="card"><h2>關卡2:鞋子高度</h2><p>調整鞋子的高度以改變身材外觀, 並用一個數值描述此身材</p>${slider("shoe", 2, 30, .5, s.shoe, "鞋子高度", false)}<div class="row"><button class="primary" id="confirm">確定</button></div></div><div id="quiz"></div>`;
+    p.innerHTML = `<div class="card"><h2>關卡2</h2><p>調整鞋子的高度以改變身材外觀, 並用一個數值描述此身材</p>${slider("shoe", 2, 30, .5, s.shoe, "鞋子高度", false)}<div class="row"><button class="primary" id="confirm">確定</button></div></div><div id="quiz"></div>`;
     if (s.quiz) renderQuiz();
   } else if (s.level === 2) {
-    p.innerHTML = `<div class="card"><h2>關卡3:褲子上緣</h2><p>調整褲子上緣的高度以改變身材外觀, 並用一個數值描述此身材</p>${slider("waist", .46, .68, .005, s.waistRatio, "褲子上緣高度", false)}<div class="row"><button class="primary" id="confirm">確定</button></div></div><div id="quiz"></div>`;
+    p.innerHTML = `<div class="card"><h2>關卡3</h2><p>調整褲子上緣的高度以改變身材外觀, 並用一個數值描述此身材</p>${slider("waist", .46, .68, .005, s.waistRatio, "褲子上緣高度", false)}<div class="row"><button class="primary" id="confirm">確定</button></div></div><div id="quiz"></div>`;
     if (s.quiz) renderQuiz();
   } else if (s.level === 3) {
-    p.innerHTML = `<div class="card"><h2>關卡4:讓 R1 = R2</h2><p>調整褲子上緣與鞋子的高度以改變身材外觀, 使得 <b>R1 = R2</b></p><p class="muted">R1 = 長的部分 ÷ 短的部分<br>R2 = 全身長 ÷ 長的部分</p>${slider("waist", .46, .68, .0005, s.waistRatio, "褲子上緣高度")}${slider("shoe", 2, 30, .5, s.shoe, "鞋子高度")}<div class="results"><div class="result r1">R1<b id="v1"></b></div><div class="result r2">R2<b id="v2"></b></div></div><p class="fb" id="hint"></p><div class="row"><button class="primary" id="finish">確定</button></div></div><div id="conclusion"></div>`;
+    p.innerHTML = `<div class="card"><h2>關卡4</h2><p>調整褲子上緣與鞋子的高度以改變身材外觀, 使得 <b>R1 = R2</b></p><p class="muted">大小比 R1 = ${frac("大段", "小段")}</p><p class="muted">全大比 R2 = ${frac("全體", "大段")}</p>${slider("waist", .46, .68, .0005, s.waistRatio, "褲子上緣高度")}${slider("shoe", 2, 30, .5, s.shoe, "鞋子高度")}<div class="results"><div class="result r1">R1<b id="v1"></b></div><div class="result r2">R2<b id="v2"></b></div></div><p class="fb" id="hint"></p><div class="row"><button class="primary" id="finish">確定</button></div></div><div id="conclusion"></div>`;
   } else {
     p.innerHTML = `<div class="card"><h2>關卡5:真實的身體比例</h2><p>先猜猜看,再動手計算:頭頂到肚臍、肚臍到腳底,兩段的比例是多少?</p></div><div id="quiz"></div>`;
     renderQuiz();
   }
+  lockBody();
   update();
+}
+
+function lockBody() {
+  const level = s.level;
+  const locked = level === 0 ? s.frozen.some(Boolean) : level === 3 ? !!s.done[3] : level < 3 && !!s.frozen[level];
+  if (!locked) return;
+  for (const el of document.querySelectorAll("#panel [data-pick], #shoe, #waist, [data-step]")) el.disabled = true;
+  $("#panel .card").insertAdjacentHTML("beforeend", '<p class="muted">開始回答問題後,身材不能再調整。</p>');
 }
 
 function update() {
@@ -645,13 +654,20 @@ const inRange = (v, i) => Number(v.toFixed(2)) >= RANGES[i][1] && Number(v.toFix
 const opts = (key, list) => `<div class="row">${list.map(([v, t]) => `<button data-ans="${key}" data-v="${v}">${t}</button>`).join("")}</div>`;
 const ranges = (key) => opts(key, RANGES.map((r, i) => [i, r[0]]));
 
+const STEPS = { 1: ["longer", "e1", "c1", "review"], 2: ["longer", "e1", "e2", "bigger", "c1", "c2", "review"], 4: ["longer", "e1", "c1", "review"] };
+const WHICH = [["upper", "上半身"], ["lower", "下半身"]];
+const BIGGER = [["r1", "R1 比較大"], ["r2", "R2 比較大"], ["eq", "一樣大"]];
+const stepId = () => STEPS[s.level][s.quiz.step];
+function frac(a, b) { return `<span class="frac"><span>${a}</span><span>${b}</span></span>`; }
+
 function newQuiz() {
-  s.quiz = { longer: null, e1: null, e2: null, bigger: null };
+  s.quiz = { step: 0, first: !s.done[s.level], seen: false, longer: null, e1: null, e2: null, bigger: null };
   s.dims = {};
 }
 
 function startQuiz() {
   newQuiz();
+  s.frozen[s.level] = true;
   $("#confirm").hidden = true;
   for (const el of document.querySelectorAll("#shoe, #waist, [data-step]")) el.disabled = true;
   renderQuiz();
@@ -659,30 +675,59 @@ function startQuiz() {
   $("#quiz").scrollIntoView({ behavior: "smooth", block: "nearest" });
 }
 
-function renderQuiz() {
+function question(id) {
   const three = s.level === 2, real = s.level === 4;
-  const intro = "真實的身體:上半身是<b>頭頂到肚臍</b>,下半身是<b>肚臍到腳底</b>(不含鞋子)。打開透視鏡,找找肚臍和腳底在哪裡。";
-  $("#quiz").innerHTML = `<div class="card">${real ? `<h2>(1) 猜測</h2><p class="muted">${intro}</p>` : ""}
-    <h3>1. 你覺得上半身與下半身哪個比較長?</h3>${opts("longer", [["upper", "上半身"], ["lower", "下半身"]])}
-    <h3>2. ${real ? "估計長的部分與短的部分的比值" : `全身以褲子上緣分成兩段之後, 大的一段與小的一段, 兩者的比值${three ? " R1(長段與短段之比, 長短比)" : ""}`}在哪個區間?</h3>${ranges("e1")}
-    ${three ? `<h3>3. 估計全身長與長的部分的比值 R2(全身與長段之比, 全長比)在哪個區間?</h3>${ranges("e2")}<h3>4. 估計 R1 與 R2 哪一個比較大?</h3>${opts("bigger", [["r1", "R1 比較大"], ["r2", "R2 比較大"], ["eq", "一樣大"]])}` : ""}
-    <p class="muted">比值剛好落在區間端點時,相鄰的兩個區間都算對。</p><div class="row"><button class="primary" id="lock" disabled>送出估計</button>${real ? "" : '<button id="redo">重新調整</button>'}</div></div>
-    <div class="card" id="tools" hidden><h2>${real ? "(2) 計算" : three ? "5. 用工具計算比值 R1、R2" : "3. 計算大片段與小片段之比值"}</h2>${real || three ? "<p>先用皮尺量長度(公分),再用工具箱的計算機相除,答案寫到小數第二位。</p>" : ""}
-    <div class="row"><button data-dim="upper">📏 量上半身</button><button data-dim="lower">📏 量下半身</button>${three ? '<button data-dim="total">📏 量全身</button>' : ""}</div>
-    ${field("a1", three ? "R1 = 長 ÷ 短 =" : real ? "長 ÷ 短 =" : `<span class="frac"><span>大片段</span><span>小片段</span></span> =`)}${three ? field("a2", "R2 = 全身 ÷ 長 =") : ""}
-    <p class="fb" id="ans-fb"></p><div class="row"><button class="primary" id="check" disabled>檢查答案</button></div><div id="summary"></div><div class="resp" id="resp"></div></div>`;
+  if (id === "longer") return "你覺得上半身與下半身哪個比較長?";
+  if (id === "e1") return real ? "估計大段與小段的比值在哪個區間?" : `全身以褲子上緣分成兩段之後, 大段與小段的比值${three ? " R1(大小比)" : ""}在哪個區間?`;
+  if (id === "e2") return "估計全身與大段的比值 R2(全大比)在哪個區間?";
+  return "估計 R1 與 R2 哪一個比較大?";
 }
 
-const estimated = () => {
-  const q = s.quiz;
-  return q.longer !== null && q.e1 !== null && (s.level !== 2 || (q.e2 !== null && q.bigger !== null));
-};
+function renderQuiz() {
+  const three = s.level === 2, real = s.level === 4, id = stepId(), n = s.quiz.step + 1;
+  if (id === "review") return renderReview();
+  if (id[0] === "c") {
+    const second = id === "c2";
+    const title = real ? "(2) 計算" : three ? `${n}. 用工具計算比值 ${second ? "R2(全大比)" : "R1(大小比)"}` : `${n}. 計算大段與小段之比值`;
+    const label = `${three ? (second ? "R2 = " : "R1 = ") : ""}${second ? frac("全體", "大段") : frac("大段", "小段")} =`;
+    $("#quiz").innerHTML = `<div class="card" id="tools"><h2>${title}</h2>${real || three ? "<p>先用皮尺量長度(公分),再用工具箱的計算機相除,答案寫到小數第二位。</p>" : ""}
+      <div class="row"><button data-dim="upper">📏 量上半身</button><button data-dim="lower">📏 量下半身</button>${three ? '<button data-dim="total">📏 量全身</button>' : ""}</div>
+      ${field("a1", label)}<p class="fb" id="ans-fb"></p><div class="row"><button class="primary" id="check" disabled>檢查答案</button></div><div class="resp" id="resp"></div></div>`;
+    return;
+  }
+  const isRange = id === "e1" || id === "e2";
+  const intro = real ? '<h2>(1) 猜測</h2><p class="muted">真實的身體:上半身是<b>頭頂到肚臍</b>,下半身是<b>肚臍到腳底</b>(不含鞋子)。打開透視鏡,找找肚臍和腳底在哪裡。</p>' : "";
+  const choices = isRange ? ranges(id) : opts(id, id === "longer" ? WHICH : BIGGER);
+  $("#quiz").innerHTML = `<div class="card">${intro}<h3>${n}. ${question(id)}</h3>${choices}${isRange ? '<p class="muted">比值剛好落在區間端點時,相鄰的兩個區間都算對。</p>' : ""}
+    <div class="row"><button class="primary" id="lock" disabled>送出估計</button></div><div id="wait"></div></div>`;
+}
 
-function lockEstimates() {
+function lockEstimate() {
   $("#lock").hidden = true;
   for (const el of document.querySelectorAll("[data-ans]")) el.disabled = true;
-  $("#tools").hidden = false;
-  $("#tools").scrollIntoView({ behavior: "smooth", block: "start" });
+  $("#wait").innerHTML = '<p class="fb ok">等一下再和其他問題一起對答案</p><div class="row"><button class="primary" id="next">繼續</button></div>';
+}
+
+function nextStep() {
+  s.quiz.step++;
+  renderQuiz();
+  draw();
+  $("#quiz").scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+
+function renderReview() {
+  const q = s.quiz, three = s.level === 2;
+  const longer = upper() === lower() ? null : upper() > lower() ? "upper" : "lower";
+  const a = R1().toFixed(2), b = R2().toFixed(2), big = a === b ? "eq" : R1() > R2() ? "r1" : "r2";
+  const item = (key, truth, choice, right) => `<h3>${question(key)}</h3><p>正確答案:<b>${truth}</b></p><div class="row"><span>你的估計</span><button class="mk ${right ? "ok" : "no"}" disabled>${choice}</button></div>`;
+  const nameOf = (list, v) => list.find((x) => x[0] === v)[1];
+  let html = item("longer", longer ? nameOf(WHICH, longer) : "兩者一樣", nameOf(WHICH, q.longer), !longer || longer === q.longer)
+    + item("e1", a, RANGES[q.e1][0], inRange(R1(), q.e1));
+  if (three) html += item("e2", b, RANGES[q.e2][0], inRange(R2(), q.e2)) + item("bigger", nameOf(BIGGER, big), nameOf(BIGGER, q.bigger), big === q.bigger);
+  s.dims = { upper: true, lower: true, total: three };
+  s.done[s.level] = true;
+  nav();
+  $("#quiz").innerHTML = `<div class="card"><h2>對答案</h2>${html}<div class="resp"><div class="rb"><button class="go" id="done">繼續</button></div></div></div>`;
 }
 
 function resp(o) {
@@ -691,7 +736,7 @@ function resp(o) {
   const B = (c, text, f) => { const b = document.createElement("button"); b.className = c; b.textContent = text; b.onclick = f; return b; };
   const row = (...bs) => { const r = document.createElement("div"); r.className = "rb"; r.append(...bs); h.appendChild(r); return r; };
   const showWhy = () => { h.querySelector(".rb").remove(); h.insertAdjacentHTML("beforeend", `<div class="rw">${o.why}</div>`); row(B("go", "繼續", o.cont)); };
-  if (o.ok) row(B("why", "為什麼?", showWhy), B("go", "繼續", o.cont));
+  if (o.ok) row(...(o.why ? [B("why", "為什麼?", showWhy)] : []), B("go", "繼續", o.cont));
   else {
     const r = row(B("", "看答案", () => {
       r.remove();
@@ -722,71 +767,47 @@ function pass(level, celebrate) {
   if (celebrate) burst($(`#prog [data-level="${level}"]`));
 }
 
-function why() {
-  const three = s.level === 2, a = long_().toFixed(1), b = short_().toFixed(1), H = (s.level === 4 ? H0() : total()).toFixed(1);
-  if (s.level === 4) return `<p>上半身 ${upper().toFixed(1)} 公分,下半身 ${lower().toFixed(1)} 公分。</p><p>下半身 ÷ 上半身 = ${a} ÷ ${b} ≈ <b>${R1().toFixed(2)}</b></p><p>全身高 ÷ 下半身 = ${H} ÷ ${a} ≈ <b>${R2().toFixed(2)}</b></p><p>兩個比值幾乎相等,所以肚臍把身體分成黃金比例(≈ 1.618)。</p>`;
-  let o = `<p>上半身 ${upper().toFixed(1)} 公分,下半身 ${lower().toFixed(1)} 公分,所以長的部分是 ${a} 公分,短的部分是 ${b} 公分。</p><p>${three ? "R1 = " : ""}長 ÷ 短 = ${a} ÷ ${b} ≈ <b>${R1().toFixed(2)}</b></p>`;
-  if (three) o += `<p>R2 = 全身 ÷ 長 = ${H} ÷ ${a} ≈ <b>${R2().toFixed(2)}</b></p><p>全身 = 長 + 短。比一比 R1 和 R2,想想看褲頭要放在哪裡,兩個比值才會相等。</p>`;
-  else o += "<p>比值表示長的部分是短的部分的幾倍。</p>";
-  return o;
-}
-
-function reveal() {
-  const three = s.level === 2, q = s.quiz;
-  s.dims = { upper: true, lower: true, total: three };
-  draw();
-  if ($("#redo")) $("#redo").hidden = true;
-  const longer = upper() === lower() ? null : upper() > lower() ? "upper" : "lower";
-  const a = R1().toFixed(2), b = R2().toFixed(2), big = a === b ? "eq" : R1() > R2() ? "r1" : "r2";
-  const mark = (key, right) => document.querySelector(`[data-ans="${key}"][data-v="${q[key]}"]`).classList.add("mk", right ? "ok" : "no");
-  mark("longer", !longer || longer === q.longer);
-  mark("e1", inRange(R1(), q.e1));
-  let html = `<p>比較長的是:<b>${longer === "upper" ? "上半身" : longer === "lower" ? "下半身" : "兩者一樣"}</b></p>`;
-  if (three) {
-    mark("e2", inRange(R2(), q.e2));
-    mark("bigger", big === q.bigger);
-    html += `<div class="results"><div class="result r1">R1<b>${a}</b></div><div class="result r2">R2<b>${b}</b></div></div><p>${big === "eq" ? "R1 = R2" : big === "r1" ? "R1 > R2" : "R1 < R2"}</p>`;
-  } else {
-    html += `<p>實際比值 <b>${a}</b></p>`;
-  }
-  $("#summary").innerHTML = html + '<p class="muted">你的估計對不對,看上面按鈕右上角的記號。</p>';
+function why(id) {
+  const three = s.level === 2, second = id === "c2";
+  const a = long_().toFixed(1), b = short_().toFixed(1), H = (s.level === 4 ? H0() : total()).toFixed(1);
+  if (second) return `<p>全體 = 大段 + 小段 = ${H} 公分,大段是 ${a} 公分。</p><p>R2 = ${frac("全體", "大段")} = ${frac(H, a)} ≈ <b>${R2().toFixed(2)}</b></p><p>比一比 R1 和 R2,想想看褲頭要放在哪裡,兩個比值才會相等。</p>`;
+  const parts = `<p>上半身 ${upper().toFixed(1)} 公分,下半身 ${lower().toFixed(1)} 公分,所以大段是 ${a} 公分,小段是 ${b} 公分。</p><p>${three ? "R1 = " : ""}${frac("大段", "小段")} = ${frac(a, b)} ≈ <b>${R1().toFixed(2)}</b></p>`;
+  if (s.level === 4) return `${parts}<p>${frac("全體", "大段")} = ${frac(H, a)} ≈ <b>${R2().toFixed(2)}</b></p><p>兩個比值幾乎相等,所以肚臍把身體分成黃金比例(≈ 1.618)。</p>`;
+  return `${parts}<p>比值表示大段是小段的幾倍。</p>`;
 }
 
 function check() {
-  const level = s.level, three = level === 2, fb = $("#ans-fb");
-  const inputs = three ? ["a1", "a2"] : ["a1"];
-  if (inputs.some((id) => !Number.isFinite(num(id)))) {
+  const level = s.level, id = stepId(), fb = $("#ans-fb"), input = $("#a1"), second = id === "c2";
+  if (!Number.isFinite(num("a1"))) {
     fb.className = "fb bad";
     fb.textContent = "請輸入數字。";
     return;
   }
-  const right = inputs.map((id, i) => Math.abs(num(id) - (i ? R2() : R1())) <= .0101);
-  inputs.forEach((id, i) => {
-    $("#" + id).disabled = true;
-    $("#" + id).parentElement.className = "mkw " + (right[i] ? "ok" : "no");
-  });
+  const target = second ? R2() : R1();
+  const right = Math.abs(num("a1") - target) <= .0101;
+  input.disabled = true;
+  input.parentElement.className = "mkw " + (right ? "ok" : "no");
   $("#check").hidden = true;
   fb.textContent = "";
-  const first = !s.done[level];
-  if (right.every(Boolean)) {
-    s.done[level] = true;
-    nav();
-    reveal();
-    resp({ ok: 1, why: why(), cont: () => pass(level, first) });
+  const show = () => { s.dims = { upper: true, lower: true, total: level === 2 }; draw(); };
+  if (right) {
+    show();
+    resp({ ok: 1, why: why(id), cont: nextStep });
     return;
   }
   fb.className = "fb bad";
   fb.textContent = "不正確。用皮尺再量一次,注意是哪一段除以哪一段,寫到小數第二位。";
   resp({
-    ans: "正確答案:" + (three ? `R1 ≈ ${R1().toFixed(2)},R2 ≈ ${R2().toFixed(2)}` : `${level === 1 ? "大片段/小片段" : "長 ÷ 短"} ≈ ${R1().toFixed(2)}`),
-    why: why(),
-    seen: () => { s.seen[level] = true; nav(); reveal(); },
-    cont: () => pass(level, false),
+    ans: `正確答案:${level === 2 ? (second ? "R2 = " : "R1 = ") : ""}${second ? frac("全體", "大段") : frac("大段", "小段")} ≈ ${target.toFixed(2)}`,
+    why: why(id),
+    seen: () => { s.seen[level] = true; s.quiz.seen = true; nav(); show(); },
+    cont: nextStep,
     retry: () => {
-      for (const id of inputs) { $("#" + id).disabled = false; $("#" + id).parentElement.className = "mkw"; }
+      input.disabled = false;
+      input.parentElement.className = "mkw";
       $("#check").hidden = false;
       fb.textContent = "";
-      $("#a1").focus();
+      input.focus();
     }
   });
 }
@@ -809,8 +830,8 @@ function finish() {
   draw();
   for (const el of document.querySelectorAll("#waist, #shoe, [data-step]")) el.disabled = true;
   $("#finish").hidden = true;
-  $("#conclusion").innerHTML = `<div class="card gold"><h2>🏆 結論</h2><p class="big">滿足 R1 = R2 的分段比例稱為<br>「黃金比例」</p><p>全身 : 長的部分 = 長的部分 : 短的部分 ≈ <b>1.618</b></p><p class="muted">你調出的值:R1 = ${R1().toFixed(3)},R2 = ${R2().toFixed(3)}</p><div class="resp" id="resp"></div></div>`;
-  resp({ ok: 1, why: "<p>設短的部分是 1、長的部分是 x,全身就是 x + 1。</p><p>R1 = x ÷ 1,R2 = (x + 1) ÷ x。R1 = R2 就是 x² = x + 1。</p><p>解得 x = (1 + √5) ÷ 2 ≈ <b>1.618</b>。</p>", cont: () => pass(3, first) });
+  $("#conclusion").innerHTML = '<div class="card"><div class="resp" id="resp"></div></div>';
+  resp({ ok: 1, cont: () => pass(3, first) });
 }
 
 document.addEventListener("click", (e) => {
@@ -830,16 +851,17 @@ document.addEventListener("click", (e) => {
   else if (d.ans) {
     s.quiz[d.ans] = d.v;
     for (const b of document.querySelectorAll(`[data-ans="${d.ans}"]`)) b.classList.toggle("on", b === t);
-    $("#lock").disabled = !estimated();
+    $("#lock").disabled = false;
   }
   else if (d.dim) { s.dims[d.dim] = true; t.classList.add("on"); draw(); }
   else if (d.key) press(d.key);
   else if (t.id === "confirm") startQuiz();
   else if (t.id === "lens-btn") { s.lens = s.lens ? null : lensHome(); draw(); }
   else if (t.id === "calc-btn") toggleCalc($("#calc-float").hidden);
-  else if (t.id === "lock") lockEstimates();
+  else if (t.id === "lock") lockEstimate();
+  else if (t.id === "next") nextStep();
+  else if (t.id === "done") pass(s.level, s.quiz.first && !s.quiz.seen);
   else if (t.id === "check") check();
-  else if (t.id === "redo") go(s.level);
   else if (t.id === "finish") finish();
   else if (t.id === "restart") { reset(); press("C"); toggleCalc(false); render(); window.scrollTo(0, 0); }
 });
@@ -880,7 +902,7 @@ document.addEventListener("input", (e) => {
   if (e.target.id === "shoe") s.shoe = Number(e.target.value);
   else if (e.target.id === "waist") s.waistRatio = Number(e.target.value);
   else {
-    if (e.target.id === "a1" || e.target.id === "a2") $("#check").disabled = [...document.querySelectorAll("#a1, #a2")].some((el) => !el.value.trim());
+    if (e.target.id === "a1") $("#check").disabled = !e.target.value.trim();
     return;
   }
   update();
