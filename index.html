@@ -265,10 +265,13 @@ function chantStrokes() {
   const y = 17, x0 = 14, x2 = 86, x1 = +(x0 + (x2 - x0) / (PHI * PHI)).toFixed(1);
   const plus = (x, yy) => [pen(`M${x - 2.4} ${yy}H${x + 2.4}`), pen(`M${x} ${yy - 2.4}V${yy + 2.4}`)];
   const equals = (x, yy) => [pen(`M${x - 2.4} ${yy - 1.2}H${x + 2.4}`), pen(`M${x - 2.4} ${yy + 1.4}H${x + 2.4}`)];
-  return [
+  const diagram = [
     tick(x0, y), line(x0, x1, y, INK.one), tick(x1, y), ...word("小段", (x0 + x1) / 2 - 7, 6, INK.one),
     line(x1, x2, y, INK.r), tick(x2, y), ...word("大段", (x1 + x2) / 2 - 7, 6, INK.r),
-    arc(x0, x2, y + 2, 10, INK.all), ...word("全體", 43, 26.5, INK.all),
+    arc(x0, x2, y + 2, 10, INK.all), ...word("全體", 43, 26.5, INK.all)
+  ];
+  return [
+    ...diagram.map((item) => ({ ...item, now: true })),
     ...word("小段", 16, 38, INK.one), ...plus(34, 41.5), ...word("大段", 38, 38, INK.r), ...equals(58, 41.5), ...word("全體", 64, 38, INK.all),
     ...word("小段", 28, 49.5, INK.one), pen("M27 58.6Q35 58.2 43 58.6"), ...word("大段", 28, 60.5, INK.r),
     ...equals(50, 58.6),
@@ -293,19 +296,19 @@ async function playStrokes(svg, list, loop = false) {
   const look = 'fill="none" stroke-linecap="round" stroke-linejoin="round" pathLength="1" style="stroke-dasharray:1;opacity:0"';
   let n = 0;
   svg.innerHTML = list.map((item) => {
-    if (!item.ch) return `<path class="s" d="${item.d}" stroke="${item.c}" stroke-width=".8" ${look}/>`;
+    if (!item.ch) return `<path class="s" ${item.now ? "data-now" : ""} d="${item.d}" stroke="${item.c}" stroke-width=".8" ${look}/>`;
     const d = data[item.ch];
     if (!d) return `<text x="${item.x + item.size / 2}" y="${item.y + item.size * .86}" font-size="${item.size}" text-anchor="middle" fill="${item.c}">${item.ch}</text>`;
     const k = item.size / 1024;
     return `<g transform="translate(${item.x} ${item.y}) scale(${k}) scale(1 -1) translate(0 -900)">${d.strokes.map((shape, i) => {
       const id = `hz${gen}_${++n}`;
-      return `<clipPath id="${id}"><path d="${shape}"/></clipPath><path class="s" data-k="${k}" clip-path="url(#${id})" d="M${d.medians[i].map((q) => q.join(" ")).join("L")}" stroke="${item.c}" stroke-width="150" ${look}/>`;
+      return `<clipPath id="${id}"><path d="${shape}"/></clipPath><path class="s" ${item.now ? "data-now" : ""} data-k="${k}" clip-path="url(#${id})" d="M${d.medians[i].map((q) => q.join(" ")).join("L")}" stroke="${item.c}" stroke-width="150" ${look}/>`;
     }).join("")}</g>`;
   }).join("");
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   let time = 0;
   for (const p of svg.querySelectorAll("path.s")) {
-    if (still) { p.style.opacity = 1; continue; }
+    if (still || "now" in p.dataset) { p.style.opacity = 1; continue; }
     const ms = Math.max(160, p.getTotalLength() * (+p.dataset.k || 1) * 18);
     p.animate([{ strokeDashoffset: 1, opacity: 1 }, { strokeDashoffset: 0, opacity: 1 }], { duration: ms, delay: time, fill: "forwards" });
     time += ms + 60;

@@ -48,7 +48,7 @@
 - 版面：`#eureka` 兩張各半的卡（窄畫面上下排）：`Imagination`（按鈕 `Animation`／`Image`，不翻譯）與 `Chanting`；Eureka 頁沒有舞台與工具箱。比照 `Archimedes`。
 - `Image` 與 `Chanting` 是手繪風格，從第 1 筆畫到最後 1 筆（`playStrokes()`）。`EUREKA.image`（`imageStrokes()`）、`EUREKA.chant`（`chantStrokes()`）是依筆順的清單：`pen(d, 顏色)` 畫一筆（viewBox `0 0 100 75`），`word(字, x, y, 顏色)` 寫中文字。空清單顯示「內容準備中」。顏色：藍＝短段、紅＝長段、綠＝全體。
 - Image（按 `Image` 播一次）：線段「1」→ 向右伸長「r」→ 上弧標 1 → 上弧標 r → 下弧標 r²。長度比用 φ。
-- Chanting（進頁自動寫，寫完停 4 秒重寫）：線段圖（小段、大段，下弧標全體）→「小段 + 大段 = 全體」→ 分數式「小段/大段 = 大段/全體」。
+- Chanting（進頁自動寫，寫完停 4 秒重寫）：線段圖（小段、大段，下弧標全體）一開始就整個出現（`now: true`，含標字），之後逐筆寫「小段 + 大段 = 全體」→ 分數式「小段/大段 = 大段/全體」。
 - 中文字筆順取自 `hanzi-writer-data@2.0`（jsdelivr，比照 `Archimedes`）；抓不到時直接顯示文字。
 - Animation 已完成（`springStory()`／`springFrame(秒)`，約 12.5 秒，按 `Animation` 重播；減少動態時直接顯示最後畫面）。分鏡：彈簧上緣對齊、直立並排，每條 7 圈（圈數不變表示同一條彈簧被拉長）。
   1. 藍色起始彈簧「1」。
