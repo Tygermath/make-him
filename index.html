@@ -664,7 +664,7 @@ function renderQuiz() {
     <h3>2. ${real ? "估計長的部分與短的部分的比值" : `全身以褲子上緣分成兩段之後, 大的一段與小的一段, 兩者的比值${three ? " R1(長段與短段之比, 長短比)" : ""}`}在哪個區間?</h3>${ranges("e1")}
     ${three ? `<h3>3. 估計全身長與長的部分的比值 R2(全身與長段之比, 全長比)在哪個區間?</h3>${ranges("e2")}<h3>4. 估計 R1 與 R2 哪一個比較大?</h3>${opts("bigger", [["r1", "R1 比較大"], ["r2", "R2 比較大"], ["eq", "一樣大"]])}` : ""}
     <p class="muted">比值剛好落在區間端點時,相鄰的兩個區間都算對。</p><div class="row"><button class="primary" id="lock" disabled>送出估計</button>${real ? "" : '<button id="redo">重新調整</button>'}</div></div>
-    <div class="card" id="tools" hidden><h2>${real ? "(2) 計算" : three ? "5. 用工具計算比值 R1、R2" : "3. 請用工具計算比值"}</h2><p>先用皮尺量長度(公分),再用工具箱的計算機相除,答案寫到小數第二位。</p>
+    <div class="card" id="tools" hidden><h2>${real ? "(2) 計算" : three ? "5. 用工具計算比值 R1、R2" : "3. 計算大片段與小片段之比值"}</h2>${real || three ? "<p>先用皮尺量長度(公分),再用工具箱的計算機相除,答案寫到小數第二位。</p>" : ""}
     <div class="row"><button data-dim="upper">📏 量上半身</button><button data-dim="lower">📏 量下半身</button>${three ? '<button data-dim="total">📏 量全身</button>' : ""}</div>
     ${field("a1", three ? "R1 = 長 ÷ 短 =" : "長 ÷ 短 =")}${three ? field("a2", "R2 = 全身 ÷ 長 =") : ""}
     <p class="fb" id="ans-fb"></p><div class="row"><button class="primary" id="check" disabled>檢查答案</button></div><div id="summary"></div><div class="resp" id="resp"></div></div>`;
