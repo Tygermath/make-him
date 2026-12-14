@@ -4,7 +4,7 @@
 
 - 線上：<https://tygermath.github.io/make-him/>
 - repo：`Tygermath/make-him`（公開，GitHub Pages）
-- 結構：單一 `index.html`，無外部依賴。
+- 結構：單一 `index.html`；只有 Eureka 的中文筆順資料向 jsdelivr 取得。
 - 語言：中文。
 
 ## 作答與回饋（共通規則見 `View Maker\CLAUDE.md`，2026-12-14 起）
@@ -33,7 +33,10 @@
 
 ## Eureka（最後一關，目前只有架構，2026-12-14）
 - 版面：`#eureka` 兩張各半的卡（窄畫面上下排）：`Imagination`（按鈕 `Animation`／`Image`，不翻譯）與 `Chanting`；Eureka 頁沒有舞台與工具箱。比照 `Archimedes`。
-- `Image` 與 `Chanting` 是手繪風格，從第 1 筆畫到最後 1 筆（`playStrokes()`）。內容放在 `EUREKA`：`image`、`chant` 依筆順放 SVG path 的 `d`（viewBox `0 0 100 75`），`animation` 放 `(svg) => {…}`。空的顯示「內容準備中」。
+- `Image` 與 `Chanting` 是手繪風格，從第 1 筆畫到最後 1 筆（`playStrokes()`）。`EUREKA.image`（`imageStrokes()`）、`EUREKA.chant`（`chantStrokes()`）是依筆順的清單：`pen(d, 顏色)` 畫一筆（viewBox `0 0 100 75`），`word(字, x, y, 顏色)` 寫中文字。空清單顯示「內容準備中」。顏色：藍＝短段、紅＝長段、綠＝全體。
+- Image（按 `Image` 播一次）：線段「1」→ 向右伸長「r」→ 上弧標 1 → 上弧標 r → 下弧標 r²。長度比用 φ。
+- Chanting（進頁自動寫，寫完停 4 秒重寫）：線段圖（小片、大片，下弧標全體）→「小片 + 大片 = 全體」→ 分數式「小片/大片 = 大片/全體」。
+- 中文字筆順取自 `hanzi-writer-data@2.0`（jsdelivr，比照 `Archimedes`）；抓不到時直接顯示文字。
 - Animation 已完成（`springStory()`／`springFrame(秒)`，約 12.5 秒，按 `Animation` 重播；減少動態時直接顯示最後畫面）。分鏡：彈簧上緣對齊、直立並排，每條 7 圈（圈數不變表示同一條彈簧被拉長）。
   1. 藍色起始彈簧「1」。
   2. 複製一條到右邊，拉長 r 倍（旁標 `×r`），成為紅色「r」。實際用 φ 畫，畫面只寫 r。
@@ -43,4 +46,4 @@
 - 關 5 通過（〔繼續〕）後進 Eureka；下方是「肚臍的秘密」卡與〔再玩一次〕（取代原本的結束畫面）。
 
 ## 待辦
-- Eureka 的 Image、Chanting 尚未製作，等使用者提供內容。通關條件（比照 `Archimedes` 是否要上傳臨摹圖與錄音）屆時一併確認；現在 Eureka 節點不會變成已通過。
+- Eureka 通關條件待使用者確認（是否比照 `Archimedes` 上傳臨摹圖與錄音）；現在 Eureka 節點不會變成已通過。
