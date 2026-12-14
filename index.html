@@ -579,7 +579,7 @@ function render() {
     p.innerHTML = `<div class="card"><h2>關卡2:鞋子高度</h2><p>調整鞋子的高度以改變身材外觀</p>${slider("shoe", 2, 30, .5, s.shoe, "鞋子高度", false)}<div class="row"><button class="primary" id="confirm">確定</button></div></div><div id="quiz"></div>`;
     if (s.quiz) renderQuiz();
   } else if (s.level === 2) {
-    p.innerHTML = `<div class="card"><h2>關卡3:褲子上緣</h2><p>調整褲子上緣的高度,調整到自己喜歡的樣貌。</p>${slider("waist", .46, .68, .005, s.waistRatio, "褲子上緣高度")}<div class="row"><button class="primary" id="confirm">確定</button></div></div><div id="quiz"></div>`;
+    p.innerHTML = `<div class="card"><h2>關卡3:褲子上緣</h2><p>調整褲子上緣的高度以改變身材外觀, 並用一個數值描述此身材</p>${slider("waist", .46, .68, .005, s.waistRatio, "褲子上緣高度", false)}<div class="row"><button class="primary" id="confirm">確定</button></div></div><div id="quiz"></div>`;
     if (s.quiz) renderQuiz();
   } else if (s.level === 3) {
     p.innerHTML = `<div class="card"><h2>關卡4:讓 R1 = R2</h2><p>調整褲子上緣的位置,使得 <b>R1 = R2</b>。鞋子高度也可以調整。</p><p class="muted">R1 = 長的部分 ÷ 短的部分<br>R2 = 全身長 ÷ 長的部分</p>${slider("waist", .46, .68, .0005, s.waistRatio, "褲子上緣高度")}${slider("shoe", 2, 30, .5, s.shoe, "鞋子高度")}<div class="results"><div class="result r1">R1<b id="v1"></b></div><div class="result r2">R2<b id="v2"></b></div></div><p class="fb" id="hint"></p><div class="row"><button class="primary" id="finish">確定</button></div></div><div id="conclusion"></div>`;
