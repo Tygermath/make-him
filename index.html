@@ -658,12 +658,10 @@ function startQuiz() {
 
 function renderQuiz() {
   const three = s.level === 2, real = s.level === 4;
-  const intro = real
-    ? "真實的身體:上半身是<b>頭頂到肚臍</b>,下半身是<b>肚臍到腳底</b>(不含鞋子)。打開透視鏡,找找肚臍和腳底在哪裡。"
-    : "上半身:頭頂到褲子上緣;下半身:褲子上緣到地面。全身長不含動物耳朵。";
-  $("#quiz").innerHTML = `<div class="card"><h2>${real ? "(1) 猜測" : "先估計"}</h2><p class="muted">${intro}</p>
+  const intro = "真實的身體:上半身是<b>頭頂到肚臍</b>,下半身是<b>肚臍到腳底</b>(不含鞋子)。打開透視鏡,找找肚臍和腳底在哪裡。";
+  $("#quiz").innerHTML = `<div class="card">${real ? `<h2>(1) 猜測</h2><p class="muted">${intro}</p>` : ""}
     <h3>1. 你覺得上半身與下半身哪個比較長?</h3>${opts("longer", [["upper", "上半身"], ["lower", "下半身"]])}
-    <h3>2. 估計長的部分與短的部分的比值${three ? " R1(長段與短段之比, 長短比)" : ""}在哪個區間?</h3>${ranges("e1")}
+    <h3>2. ${real ? "估計長的部分與短的部分的比值" : `全身以褲子上緣分成兩段之後, 大的一段與小的一段, 兩者的比值${three ? " R1(長段與短段之比, 長短比)" : ""}`}在哪個區間?</h3>${ranges("e1")}
     ${three ? `<h3>3. 估計全身長與長的部分的比值 R2(全身與長段之比, 全長比)在哪個區間?</h3>${ranges("e2")}<h3>4. 估計 R1 與 R2 哪一個比較大?</h3>${opts("bigger", [["r1", "R1 比較大"], ["r2", "R2 比較大"], ["eq", "一樣大"]])}` : ""}
     <p class="muted">比值剛好落在區間端點時,相鄰的兩個區間都算對。</p><div class="row"><button class="primary" id="lock" disabled>送出估計</button>${real ? "" : '<button id="redo">重新調整</button>'}</div></div>
     <div class="card" id="tools" hidden><h2>${real ? "(2) 計算" : three ? "5. 用工具計算比值 R1、R2" : "3. 請用工具計算比值"}</h2><p>先用皮尺量長度(公分),再用工具箱的計算機相除,答案寫到小數第二位。</p>
