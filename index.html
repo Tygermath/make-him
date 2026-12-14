@@ -685,6 +685,11 @@ function question(id) {
 
 function addQuizCard(html) {
   const box = $("#quiz");
+  box.querySelectorAll(".ra").forEach((el) => {
+    const card = el.closest(".card");
+    card.querySelector(".fb").remove();
+    card.append(el);
+  });
   box.querySelectorAll(".act").forEach((el) => el.remove());
   box.querySelectorAll("[id]").forEach((el) => el.removeAttribute("id"));
   box.insertAdjacentHTML("beforeend", html);
@@ -698,7 +703,7 @@ function renderQuiz() {
     const title = real ? "(2) 計算" : three ? `${n}. 用工具計算比值 ${second ? "R2(全大比)" : "R1(大小比)"}` : `${n}. 計算大段與小段之比值`;
     const label = `${three ? (second ? "R2 = " : "R1 = ") : ""}${second ? frac("全體", "大段") : frac("大段", "小段")} =`;
     addQuizCard(`<div class="card" id="tools"><h2>${title}</h2>${real || three ? "<p>先用皮尺量長度(公分),再用工具箱的計算機相除,答案寫到小數第二位。</p>" : ""}
-      <div class="row"><button data-dim="upper">📏 量上半身</button><button data-dim="lower">📏 量下半身</button>${three ? '<button data-dim="total">📏 量全身</button>' : ""}</div>
+      <div class="row">${second ? '<button data-dim="total">📏 量全身</button>' : '<button data-dim="upper">📏 量上半身</button><button data-dim="lower">📏 量下半身</button>'}</div>
       ${field("a1", label)}<p class="fb" id="ans-fb"></p><div class="row act"><button class="primary" id="check" disabled>檢查答案</button></div><div class="resp act" id="resp"></div></div>`);
     return;
   }
@@ -799,7 +804,7 @@ function check() {
   lockAnswers();
   $("#check").hidden = true;
   fb.textContent = "";
-  const show = () => { s.dims = { upper: true, lower: true, total: level === 2 }; draw(); };
+  const show = () => { s.dims = { upper: true, lower: true, total: second }; draw(); };
   if (right) {
     show();
     resp({ ok: 1, why: why(id), cont: nextStep });
