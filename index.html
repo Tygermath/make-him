@@ -53,6 +53,8 @@ button:disabled { opacity: .45; cursor: not-allowed; }
 .bodies svg { width: 40px; height: 80px; }
 .faces button { padding: 4px; display: flex; justify-content: center; }
 .faces svg { width: 72px; height: 80px; }
+.clothes { padding: 6px 12px; display: flex; }
+.clothes svg { width: 60px; height: 60px; }
 .slider { display: flex; gap: 8px; align-items: center; }
 .slider input { flex: 1; min-width: 0; accent-color: var(--accent); height: 30px; }
 input[type=text] { font: inherit; width: 6em; padding: 6px 8px; border: 1px solid #bfb0cd; border-radius: 8px; text-align: center; }
@@ -105,6 +107,12 @@ const BODY_ICONS = {
 const FACES = { boy1: "男臉 A", boy2: "男臉 B", girl1: "女臉 A", girl2: "女臉 B", bunny: "Bunny", fox: "Fox" };
 const TOPS = { tee: "短袖 T 恤", hoodie: "連帽衫" };
 const PANTS = { jeans: "直筒牛仔褲", wide: "卡其寬褲" };
+const CLOTHES_ICONS = {
+  tee: '<path d="M21 8Q30 15 39 8L54 17L48 29L43 26V52H17V26L12 29L6 17Z" fill="#2f9e8f"/><circle cx="30" cy="25" r="4" fill="#ffd54f"/>',
+  hoodie: '<path d="M19 17Q18 3 30 3Q42 3 41 17Z" fill="#b83d58"/><path d="M19 14Q30 23 41 14L49 19L57 46L49 49L43 32V54H17V32L11 49L3 46L11 19Z" fill="#d9536f"/><path d="M26 20V31M34 20V31M21 46L24 39H36L39 46" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>',
+  jeans: '<path d="M19 5H41L43 55H33L30 23L27 55H17Z" fill="#3d5f96"/><path d="M19 10H41M30 10V23" fill="none" stroke="#a9c0e6" stroke-width="1.5"/><circle cx="30" cy="7.5" r="1.6" fill="#f1d27a"/>',
+  wide: '<path d="M20 5H40L53 55H32L30 23L28 55H7Z" fill="#b79a6b"/><path d="M20 10H40M30 10V23" fill="none" stroke="#7d6540" stroke-width="1.5"/><circle cx="30" cy="7.5" r="1.6" fill="#f1d27a"/>'
+};
 
 let s;
 function reset() {
@@ -376,7 +384,7 @@ function slider(id, min, max, step, value, label) {
 }
 
 function choices(key, map) {
-  return `<div class="row">${Object.entries(map).map(([k, v]) => `<button data-pick="${key}" data-v="${k}" class="${s[key] === k ? "on" : ""}">${v}</button>`).join("")}</div>`;
+  return `<div class="row">${Object.entries(map).map(([k, v]) => `<button data-pick="${key}" data-v="${k}" class="clothes${s[key] === k ? " on" : ""}" title="${v}" aria-label="${v}"><svg viewBox="0 0 60 60">${CLOTHES_ICONS[k]}</svg></button>`).join("")}</div>`;
 }
 
 function render() {
