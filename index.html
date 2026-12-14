@@ -55,6 +55,23 @@ button:disabled { opacity: .45; cursor: not-allowed; }
 .faces svg { width: 72px; height: 80px; }
 .clothes { padding: 6px 12px; display: flex; }
 .clothes svg { width: 60px; height: 60px; }
+.mkw, button.mk { position: relative; }
+.mkw { display: inline-flex; }
+.mkw.ok input, button.mk.ok { border: 2px solid #2bb24c; color: var(--fg); background: #f1fbf3; }
+.mkw.no input, button.mk.no { border: 2px solid #e04444; color: var(--fg); background: #fdf1f1; }
+button.mk { box-shadow: none; }
+button.mk:disabled { opacity: 1; }
+.mkw.ok::after, .mkw.no::after, button.mk::after { content: "✓"; position: absolute; top: -9px; right: -9px; width: 20px; height: 20px; border-radius: 6px; background: #2bb24c; color: #fff; font: 800 13px/20px system-ui, sans-serif; text-align: center; pointer-events: none; }
+.mkw.no::after, button.mk.no::after { content: "✕"; background: #e04444; }
+.resp .rb { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+.resp .rb button { min-width: 96px; font-weight: 700; }
+.resp button.why { background: #3b3b3b; border-color: #3b3b3b; color: #fff; }
+.resp button.go { background: #2bb24c; border-color: #2bb24c; color: #fff; }
+.resp button.retry { background: #f2c14e; border-color: #e0ad35; color: #3b2a00; }
+.resp .ra { font-weight: 700; margin: 8px 0 0; }
+.resp .rw { margin-top: 10px; padding: 8px 12px; background: #f3eef9; border-radius: 9px; }
+.burst { position: fixed; z-index: 20; width: 8px; height: 8px; margin: -4px; border-radius: 50%; pointer-events: none; animation: burst .9s ease-out forwards; }
+@keyframes burst { to { transform: translate(var(--dx), var(--dy)) scale(.3); opacity: 0; } }
 .slider { display: flex; gap: 8px; align-items: center; }
 .slider input { flex: 1; min-width: 0; accent-color: var(--accent); height: 30px; }
 input[type=text] { font: inherit; width: 6em; padding: 6px 8px; border: 1px solid #bfb0cd; border-radius: 8px; text-align: center; }
@@ -116,7 +133,7 @@ const CLOTHES_ICONS = {
 
 let s;
 function reset() {
-  s = { level: 0, reached: 0, done: [], body: "male", face: "boy1", top: "tee", pants: "jeans", shoe: 3, waistRatio: .54, quiz: null, dims: {}, solved: false, lens: null };
+  s = { level: 0, reached: 0, done: [], seen: [], body: "male", face: "boy1", top: "tee", pants: "jeans", shoe: 3, waistRatio: .54, quiz: null, dims: {}, solved: false, lens: null };
 }
 
 const r1d = (v) => Math.round(v * 10) / 10;
@@ -355,7 +372,7 @@ function nav() {
   const next = LEVELS.findIndex((_, i) => !s.done[i]);
   $("#prog").innerHTML = LEVELS.map((n, i) => {
     const open = isOpen(i), cur = i === s.level;
-    return `${i ? `<i class="${s.done[i] ? "on" : ""}"></i>` : ""}<span class="dot${s.done[i] ? " on" : ""}${cur ? " cur" : ""}${i === next ? " next" : ""}${open ? "" : " lock"}" role="button" tabindex="0" data-level="${i}"${cur ? ' aria-current="step"' : ""}${open ? "" : ' aria-disabled="true"'} data-tip="${n}${open ? "" : " 🔒 通過前面的關卡才能打開"}" aria-label="${n}"></span>`;
+    return `${i ? `<i class="${s.done[i] ? "on" : ""}"></i>` : ""}<span class="dot${s.done[i] ? " on" : ""}${cur ? " cur" : ""}${i === next ? " next" : ""}${open ? "" : " lock"}" role="button" tabindex="0" data-level="${i}"${cur ? ' aria-current="step"' : ""}${open ? "" : ' aria-disabled="true"'} data-tip="${n}${s.seen[i] ? "(看過答案)" : ""}${open ? "" : " 🔒 通過前面的關卡才能打開"}" aria-label="${n}"></span>`;
   }).join("");
 }
 
@@ -457,7 +474,7 @@ function press(k) {
 }
 
 const num = (id) => Number($("#" + id).value.trim().replace("。", ".").replace("．", "."));
-const field = (id, label) => `<div class="row"><label for="${id}">${label}</label><input type="text" inputmode="decimal" id="${id}" autocomplete="off"></div>`;
+const field = (id, label) => `<div class="row"><label for="${id}">${label}</label><span class="mkw"><input type="text" inputmode="decimal" id="${id}" autocomplete="off"></span></div>`;
 const RANGES = [["1.0 ~ 1.2", 1, 1.2], ["1.2 ~ 1.4", 1.2, 1.4], ["1.4 ~ 1.6", 1.4, 1.6], ["1.6 ~ 1.8", 1.6, 1.8], ["1.8 以上", 1.8, Infinity]];
 const inRange = (v, i) => Number(v.toFixed(2)) >= RANGES[i][1] && Number(v.toFixed(2)) <= RANGES[i][2];
 const opts = (key, list) => `<div class="row">${list.map(([v, t]) => `<button data-ans="${key}" data-v="${v}">${t}</button>`).join("")}</div>`;
@@ -486,60 +503,129 @@ function renderQuiz() {
     <h3>1. 你覺得上半身與下半身哪個比較長?</h3>${opts("longer", [["upper", "上半身"], ["lower", "下半身"]])}
     <h3>2. 估計長的部分與短的部分的比值${three ? " R1" : ""}在哪個區間?</h3>${ranges("e1")}
     ${three ? `<h3>3. 估計全身長與長的部分的比值 R2 在哪個區間?</h3>${ranges("e2")}<h3>4. 估計 R1 與 R2 哪一個比較大?</h3>${opts("bigger", [["r1", "R1 比較大"], ["r2", "R2 比較大"], ["eq", "一樣大"]])}` : ""}
-    <p class="muted">比值剛好落在區間端點時,相鄰的兩個區間都算對。</p><p class="fb bad" id="est-fb"></p><div class="row"><button class="primary" id="lock">送出估計</button>${real ? "" : '<button id="redo">重新調整</button>'}</div></div>
+    <p class="muted">比值剛好落在區間端點時,相鄰的兩個區間都算對。</p><div class="row"><button class="primary" id="lock" disabled>送出估計</button>${real ? "" : '<button id="redo">重新調整</button>'}</div></div>
     <div class="card" id="tools" hidden><h2>${real ? "(2) 計算" : three ? "5. 用工具計算比值 R1、R2" : "3. 請用工具計算比值"}</h2><p>先用皮尺量長度(公分),再用工具箱的計算機相除,答案寫到小數第二位。</p>
     <div class="row"><button data-dim="upper">📏 量上半身</button><button data-dim="lower">📏 量下半身</button>${three ? '<button data-dim="total">📏 量全身</button>' : ""}</div>
     ${field("a1", three ? "R1 = 長 ÷ 短 =" : "長 ÷ 短 =")}${three ? field("a2", "R2 = 全身 ÷ 長 =") : ""}
-    <p class="fb" id="ans-fb"></p><div class="row"><button class="primary" id="check">檢查答案</button></div><div id="summary"></div></div>`;
+    <p class="fb" id="ans-fb"></p><div class="row"><button class="primary" id="check" disabled>檢查答案</button></div><div id="summary"></div><div class="resp" id="resp"></div></div>`;
 }
 
+const estimated = () => {
+  const q = s.quiz;
+  return q.longer !== null && q.e1 !== null && (s.level !== 2 || (q.e2 !== null && q.bigger !== null));
+};
+
 function lockEstimates() {
-  const q = s.quiz, three = s.level === 2;
-  if (!q.longer || q.e1 === null || (three && (q.e2 === null || !q.bigger))) {
-    $("#est-fb").textContent = "請回答每一題。";
-    return;
-  }
-  $("#est-fb").textContent = "";
   $("#lock").hidden = true;
   for (const el of document.querySelectorAll("[data-ans]")) el.disabled = true;
   $("#tools").hidden = false;
   $("#tools").scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
+function resp(o) {
+  const h = $("#resp");
+  h.innerHTML = "";
+  const B = (c, text, f) => { const b = document.createElement("button"); b.className = c; b.textContent = text; b.onclick = f; return b; };
+  const row = (...bs) => { const r = document.createElement("div"); r.className = "rb"; r.append(...bs); h.appendChild(r); return r; };
+  const showWhy = () => { h.querySelector(".rb").remove(); h.insertAdjacentHTML("beforeend", `<div class="rw">${o.why}</div>`); row(B("go", "繼續", o.cont)); };
+  if (o.ok) row(B("why", "為什麼?", showWhy), B("go", "繼續", o.cont));
+  else {
+    const r = row(B("", "看答案", () => {
+      r.remove();
+      h.insertAdjacentHTML("beforeend", `<p class="ra">${o.ans}</p>`);
+      o.seen();
+      row(B("why", "為什麼?", showWhy), B("", "略過說明", o.cont));
+    }), B("retry", "再試一次", () => { h.innerHTML = ""; o.retry(); }));
+  }
+  h.scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+
+function burst(el) {
+  if (!el || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const r = el.getBoundingClientRect(), colors = ["#e0a526", "#c8325a", "#1f6fd0", "#2e7d32", "#7a3fb0"];
+  for (let i = 0; i < 24; i++) {
+    const p = document.createElement("i"), a = i / 24 * Math.PI * 2, d = 40 + (i % 3) * 22;
+    p.className = "burst";
+    p.style.cssText = `left:${r.left + r.width / 2}px;top:${r.top + r.height / 2}px;background:${colors[i % 5]};--dx:${Math.cos(a) * d}px;--dy:${Math.sin(a) * d}px`;
+    document.body.appendChild(p);
+    setTimeout(() => p.remove(), 950);
+  }
+}
+
+function pass(level, celebrate) {
+  s.done[level] = true;
+  if (level === 4) { nav(); end(); }
+  else go(level + 1);
+  if (celebrate) burst($(`#prog [data-level="${level}"]`));
+}
+
+function why() {
+  const three = s.level === 2, a = long_().toFixed(1), b = short_().toFixed(1), H = (s.level === 4 ? H0() : total()).toFixed(1);
+  if (s.level === 4) return `<p>上半身 ${upper().toFixed(1)} 公分,下半身 ${lower().toFixed(1)} 公分。</p><p>下半身 ÷ 上半身 = ${a} ÷ ${b} ≈ <b>${R1().toFixed(2)}</b></p><p>全身高 ÷ 下半身 = ${H} ÷ ${a} ≈ <b>${R2().toFixed(2)}</b></p><p>兩個比值幾乎相等,所以肚臍把身體分成黃金比例(≈ 1.618)。</p>`;
+  let o = `<p>上半身 ${upper().toFixed(1)} 公分,下半身 ${lower().toFixed(1)} 公分,所以長的部分是 ${a} 公分,短的部分是 ${b} 公分。</p><p>${three ? "R1 = " : ""}長 ÷ 短 = ${a} ÷ ${b} ≈ <b>${R1().toFixed(2)}</b></p>`;
+  if (three) o += `<p>R2 = 全身 ÷ 長 = ${H} ÷ ${a} ≈ <b>${R2().toFixed(2)}</b></p><p>全身 = 長 + 短。比一比 R1 和 R2,想想看褲頭要放在哪裡,兩個比值才會相等。</p>`;
+  else o += "<p>比值表示長的部分是短的部分的幾倍。</p>";
+  return o;
+}
+
+function reveal() {
+  const three = s.level === 2, q = s.quiz;
+  s.dims = { upper: true, lower: true, total: three };
+  draw();
+  if ($("#redo")) $("#redo").hidden = true;
+  const longer = upper() === lower() ? null : upper() > lower() ? "upper" : "lower";
+  const a = R1().toFixed(2), b = R2().toFixed(2), big = a === b ? "eq" : R1() > R2() ? "r1" : "r2";
+  const mark = (key, right) => document.querySelector(`[data-ans="${key}"][data-v="${q[key]}"]`).classList.add("mk", right ? "ok" : "no");
+  mark("longer", !longer || longer === q.longer);
+  mark("e1", inRange(R1(), q.e1));
+  let html = `<p>比較長的是:<b>${longer === "upper" ? "上半身" : longer === "lower" ? "下半身" : "兩者一樣"}</b></p>`;
+  if (three) {
+    mark("e2", inRange(R2(), q.e2));
+    mark("bigger", big === q.bigger);
+    html += `<div class="results"><div class="result r1">R1<b>${a}</b></div><div class="result r2">R2<b>${b}</b></div></div><p>${big === "eq" ? "R1 = R2" : big === "r1" ? "R1 > R2" : "R1 < R2"}</p>`;
+  } else {
+    html += `<p>實際比值 <b>${a}</b></p>`;
+  }
+  $("#summary").innerHTML = html + '<p class="muted">你的估計對不對,看上面按鈕右上角的記號。</p>';
+}
+
 function check() {
-  const three = s.level === 2, real = s.level === 4, q = s.quiz, fb = $("#ans-fb");
-  const near = (id, v) => Math.abs(num(id) - v) <= .0101;
-  const ok1 = near("a1", R1()), ok2 = !three || near("a2", R2());
-  if (!ok1 || !ok2) {
+  const level = s.level, three = level === 2, fb = $("#ans-fb");
+  const inputs = three ? ["a1", "a2"] : ["a1"];
+  if (inputs.some((id) => !Number.isFinite(num(id)))) {
     fb.className = "fb bad";
-    fb.textContent = (three ? [!ok1 && "R1", !ok2 && "R2"].filter(Boolean).join("、") + " 還不對。" : "還不對。") + "再量一次、算一次看看。";
+    fb.textContent = "請輸入數字。";
     return;
   }
-  fb.className = "fb ok";
-  fb.textContent = "答對了!";
-  s.dims = { upper: true, lower: true, total: three };
-  s.done[s.level] = true;
-  nav();
-  draw();
-  for (const el of document.querySelectorAll("#a1, #a2, #check")) el.disabled = true;
-  const longer = upper() === lower() ? null : upper() > lower() ? "upper" : "lower";
-  const name = longer === "upper" ? "上半身" : longer === "lower" ? "下半身" : "兩者一樣";
-  const judge = (right) => right ? "✅" : "❌";
-  const guess = (v, i) => `你估 ${RANGES[i][0]} ${judge(inRange(v, i))}`;
-  let html = `<p>比較長的是:<b>${name}</b> ${judge(!longer || longer === q.longer)}</p>`;
-  if (three) {
-    const a = R1().toFixed(2), b = R2().toFixed(2), big = a === b ? "eq" : R1() > R2() ? "r1" : "r2";
-    html += `<div class="results"><div class="result r1">R1<b>${a}</b><span class="muted">${guess(R1(), q.e1)}</span></div><div class="result r2">R2<b>${b}</b><span class="muted">${guess(R2(), q.e2)}</span></div></div><p>${big === "eq" ? "R1 = R2" : big === "r1" ? "R1 > R2" : "R1 < R2"},你的判斷 ${judge(big === q.bigger)}</p>`;
-  } else {
-    html += `<p>實際比值 <b>${R1().toFixed(2)}</b>,${guess(R1(), q.e1)}</p>`;
+  const right = inputs.map((id, i) => Math.abs(num(id) - (i ? R2() : R1())) <= .0101);
+  inputs.forEach((id, i) => {
+    $("#" + id).disabled = true;
+    $("#" + id).parentElement.className = "mkw " + (right[i] ? "ok" : "no");
+  });
+  $("#check").hidden = true;
+  fb.textContent = "";
+  const first = !s.done[level];
+  if (right.every(Boolean)) {
+    s.done[level] = true;
+    nav();
+    reveal();
+    resp({ ok: 1, why: why(), cont: () => pass(level, first) });
+    return;
   }
-  if (real) {
-    html += `<div class="card gold"><h2>🏆 肚臍的秘密</h2><div class="results"><div class="result r1">下半身 ÷ 上半身<b>${R1().toFixed(2)}</b></div><div class="result r2">全身高 ÷ 下半身<b>${R2().toFixed(2)}</b></div></div><p>兩個比值相等,肚臍正好把身體分成<b>黃金比例</b>(≈ 1.618)。</p><p class="muted">這個 app 的人物把肚臍設在黃金比例的位置;真人的比值因人而異,可以量量看自己的。</p></div><div class="row"><button class="primary" id="end">結束</button><button id="restart">重新訂作</button></div>`;
-  } else {
-    html += `<div class="row"><button class="primary" data-go="${s.level + 1}">下一關 →</button></div>`;
-  }
-  $("#summary").innerHTML = html;
-  $("#summary").scrollIntoView({ behavior: "smooth", block: "nearest" });
+  fb.className = "fb bad";
+  fb.textContent = "不正確。用皮尺再量一次,注意是哪一段除以哪一段,寫到小數第二位。";
+  resp({
+    ans: "正確答案:" + (three ? `R1 ≈ ${R1().toFixed(2)},R2 ≈ ${R2().toFixed(2)}` : `長 ÷ 短 ≈ ${R1().toFixed(2)}`),
+    why: why(),
+    seen: () => { s.seen[level] = true; nav(); reveal(); },
+    cont: () => pass(level, false),
+    retry: () => {
+      for (const id of inputs) { $("#" + id).disabled = false; $("#" + id).parentElement.className = "mkw"; }
+      $("#check").hidden = false;
+      fb.textContent = "";
+      $("#a1").focus();
+    }
+  });
 }
 
 function end() {
@@ -547,20 +633,21 @@ function end() {
   s.lens = null;
   toggleCalc(false);
   window.speechSynthesis?.cancel();
-  $("#panel").innerHTML = '<div class="card gold"><h2>🎉 結束</h2><p class="big">恭喜完成「訂作一個他」!</p><p>黃金比例 ≈ <b>1.618</b></p><div class="row"><button class="primary" id="restart">再玩一次</button></div></div>';
+  $("#panel").innerHTML = `<div class="card gold"><h2>🏆 肚臍的秘密</h2><div class="results"><div class="result r1">下半身 ÷ 上半身<b>${R1().toFixed(2)}</b></div><div class="result r2">全身高 ÷ 下半身<b>${R2().toFixed(2)}</b></div></div><p>兩個比值相等,肚臍正好把身體分成<b>黃金比例</b>(≈ 1.618)。</p><p class="muted">這個 app 的人物把肚臍設在黃金比例的位置;真人的比值因人而異,可以量量看自己的。</p></div><div class="card gold"><h2>🎉 結束</h2><p class="big">恭喜完成「訂作一個他」!</p><div class="row"><button class="primary" id="restart">再玩一次</button></div></div>`;
   draw();
   window.scrollTo(0, 0);
 }
 
 function finish() {
+  const first = !s.done[3];
   s.solved = true;
-  s.done[s.level] = true;
+  s.done[3] = true;
   nav();
   draw();
   for (const el of document.querySelectorAll("#waist, [data-step]")) el.disabled = true;
   $("#finish").hidden = true;
-  $("#conclusion").innerHTML = `<div class="card gold"><h2>🏆 結論</h2><p class="big">滿足 R1 = R2 的分段比例稱為<br>「黃金比例」</p><p>全身 : 長的部分 = 長的部分 : 短的部分 ≈ <b>1.618</b></p><p class="muted">你調出的值:R1 = ${R1().toFixed(3)},R2 = ${R2().toFixed(3)}</p><div class="row"><button class="primary" data-go="4">最後一關 →</button><button id="again">再調一次</button></div></div>`;
-  $("#conclusion").scrollIntoView({ behavior: "smooth", block: "nearest" });
+  $("#conclusion").innerHTML = `<div class="card gold"><h2>🏆 結論</h2><p class="big">滿足 R1 = R2 的分段比例稱為<br>「黃金比例」</p><p>全身 : 長的部分 = 長的部分 : 短的部分 ≈ <b>1.618</b></p><p class="muted">你調出的值:R1 = ${R1().toFixed(3)},R2 = ${R2().toFixed(3)}</p><div class="resp" id="resp"></div></div>`;
+  resp({ ok: 1, why: "<p>設短的部分是 1、長的部分是 x,全身就是 x + 1。</p><p>R1 = x ÷ 1,R2 = (x + 1) ÷ x。R1 = R2 就是 x² = x + 1。</p><p>解得 x = (1 + √5) ÷ 2 ≈ <b>1.618</b>。</p>", cont: () => pass(3, first) });
 }
 
 document.addEventListener("click", (e) => {
@@ -580,6 +667,7 @@ document.addEventListener("click", (e) => {
   else if (d.ans) {
     s.quiz[d.ans] = d.v;
     for (const b of document.querySelectorAll(`[data-ans="${d.ans}"]`)) b.classList.toggle("on", b === t);
+    $("#lock").disabled = !estimated();
   }
   else if (d.dim) { s.dims[d.dim] = true; t.classList.add("on"); draw(); }
   else if (d.key) press(d.key);
@@ -589,9 +677,8 @@ document.addEventListener("click", (e) => {
   else if (t.id === "calc-close") toggleCalc(false);
   else if (t.id === "lock") lockEstimates();
   else if (t.id === "check") check();
-  else if (t.id === "redo" || t.id === "again") go(s.level);
+  else if (t.id === "redo") go(s.level);
   else if (t.id === "finish") finish();
-  else if (t.id === "end") end();
   else if (t.id === "restart") { reset(); press("C"); toggleCalc(false); render(); window.scrollTo(0, 0); }
 });
 
@@ -620,7 +707,10 @@ for (const type of ["pointerup", "pointercancel"]) $("#view").addEventListener(t
 document.addEventListener("input", (e) => {
   if (e.target.id === "shoe") s.shoe = Number(e.target.value);
   else if (e.target.id === "waist") s.waistRatio = Number(e.target.value);
-  else return;
+  else {
+    if (e.target.id === "a1" || e.target.id === "a2") $("#check").disabled = [...document.querySelectorAll("#a1, #a2")].some((el) => !el.value.trim());
+    return;
+  }
   update();
 });
 
