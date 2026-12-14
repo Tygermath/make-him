@@ -117,6 +117,9 @@ input:disabled { background: #eee9f2; color: var(--muted); }
 .etabs button { font: inherit; font-weight: 700; padding: 8px 18px; border-radius: 10px; border: 1px solid var(--line); background: #fff; color: var(--fg); cursor: pointer; }
 .etabs button.on { background: #fff3cf; border-color: #d99a00; }
 .eureka .wide { grid-column: 1 / -1; }
+.frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; line-height: 1.4; }
+.frac span + span { border-top: 2px solid currentColor; padding: 0 4px; }
+.frac span:first-child { padding: 0 4px; }
 </style>
 </head>
 <body>
@@ -666,7 +669,7 @@ function renderQuiz() {
     <p class="muted">比值剛好落在區間端點時,相鄰的兩個區間都算對。</p><div class="row"><button class="primary" id="lock" disabled>送出估計</button>${real ? "" : '<button id="redo">重新調整</button>'}</div></div>
     <div class="card" id="tools" hidden><h2>${real ? "(2) 計算" : three ? "5. 用工具計算比值 R1、R2" : "3. 計算大片段與小片段之比值"}</h2>${real || three ? "<p>先用皮尺量長度(公分),再用工具箱的計算機相除,答案寫到小數第二位。</p>" : ""}
     <div class="row"><button data-dim="upper">📏 量上半身</button><button data-dim="lower">📏 量下半身</button>${three ? '<button data-dim="total">📏 量全身</button>' : ""}</div>
-    ${field("a1", three ? "R1 = 長 ÷ 短 =" : "長 ÷ 短 =")}${three ? field("a2", "R2 = 全身 ÷ 長 =") : ""}
+    ${field("a1", three ? "R1 = 長 ÷ 短 =" : real ? "長 ÷ 短 =" : `<span class="frac"><span>大片段</span><span>小片段</span></span> =`)}${three ? field("a2", "R2 = 全身 ÷ 長 =") : ""}
     <p class="fb" id="ans-fb"></p><div class="row"><button class="primary" id="check" disabled>檢查答案</button></div><div id="summary"></div><div class="resp" id="resp"></div></div>`;
 }
 
@@ -775,7 +778,7 @@ function check() {
   fb.className = "fb bad";
   fb.textContent = "不正確。用皮尺再量一次,注意是哪一段除以哪一段,寫到小數第二位。";
   resp({
-    ans: "正確答案:" + (three ? `R1 ≈ ${R1().toFixed(2)},R2 ≈ ${R2().toFixed(2)}` : `長 ÷ 短 ≈ ${R1().toFixed(2)}`),
+    ans: "正確答案:" + (three ? `R1 ≈ ${R1().toFixed(2)},R2 ≈ ${R2().toFixed(2)}` : `${level === 1 ? "大片段/小片段" : "長 ÷ 短"} ≈ ${R1().toFixed(2)}`),
     why: why(),
     seen: () => { s.seen[level] = true; nav(); reveal(); },
     cont: () => pass(level, false),
