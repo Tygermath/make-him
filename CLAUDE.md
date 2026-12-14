@@ -34,7 +34,13 @@
 ## Eureka（最後一關，目前只有架構，2026-12-14）
 - 版面：`#eureka` 兩張各半的卡（窄畫面上下排）：`Imagination`（按鈕 `Animation`／`Image`，不翻譯）與 `Chanting`；Eureka 頁沒有舞台與工具箱。比照 `Archimedes`。
 - `Image` 與 `Chanting` 是手繪風格，從第 1 筆畫到最後 1 筆（`playStrokes()`）。內容放在 `EUREKA`：`image`、`chant` 依筆順放 SVG path 的 `d`（viewBox `0 0 100 75`），`animation` 放 `(svg) => {…}`。空的顯示「內容準備中」。
+- Animation 已完成（`springStory()`／`springFrame(秒)`，約 12.5 秒，按 `Animation` 重播；減少動態時直接顯示最後畫面）。分鏡：彈簧上緣對齊、直立並排，每條 7 圈（圈數不變表示同一條彈簧被拉長）。
+  1. 藍色起始彈簧「1」。
+  2. 複製一條到右邊，拉長 r 倍（旁標 `×r`），成為紅色「r」。實際用 φ 畫，畫面只寫 r。
+  3. 再複製第 2 條，拉長 r 倍，成為綠色「r²」。
+  4. 紅色彈簧移到藍色下方接起來，綠色靠過來；金色虛線顯示底端等高。
+  5. 出現 `1 + r = r²`。
 - 關 5 通過（〔繼續〕）後進 Eureka；下方是「肚臍的秘密」卡與〔再玩一次〕（取代原本的結束畫面）。
 
 ## 待辦
-- Eureka 內容尚未製作（Animation、Image、Chanting），等使用者提供內容。通關條件（比照 `Archimedes` 是否要上傳臨摹圖與錄音）屆時一併確認；現在 Eureka 節點不會變成已通過。
+- Eureka 的 Image、Chanting 尚未製作，等使用者提供內容。通關條件（比照 `Archimedes` 是否要上傳臨摹圖與錄音）屆時一併確認；現在 Eureka 節點不會變成已通過。
