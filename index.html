@@ -683,6 +683,13 @@ function question(id) {
   return "估計 R1 與 R2 哪一個比較大?";
 }
 
+function addQuizCard(html) {
+  const box = $("#quiz");
+  box.querySelectorAll(".act").forEach((el) => el.remove());
+  box.querySelectorAll("[id]").forEach((el) => el.removeAttribute("id"));
+  box.insertAdjacentHTML("beforeend", html);
+}
+
 function renderQuiz() {
   const three = s.level === 2, real = s.level === 4, id = stepId(), n = s.quiz.step + 1;
   if (id === "review") return renderReview();
@@ -690,21 +697,20 @@ function renderQuiz() {
     const second = id === "c2";
     const title = real ? "(2) 計算" : three ? `${n}. 用工具計算比值 ${second ? "R2(全大比)" : "R1(大小比)"}` : `${n}. 計算大段與小段之比值`;
     const label = `${three ? (second ? "R2 = " : "R1 = ") : ""}${second ? frac("全體", "大段") : frac("大段", "小段")} =`;
-    $("#quiz").innerHTML = `<div class="card" id="tools"><h2>${title}</h2>${real || three ? "<p>先用皮尺量長度(公分),再用工具箱的計算機相除,答案寫到小數第二位。</p>" : ""}
+    addQuizCard(`<div class="card" id="tools"><h2>${title}</h2>${real || three ? "<p>先用皮尺量長度(公分),再用工具箱的計算機相除,答案寫到小數第二位。</p>" : ""}
       <div class="row"><button data-dim="upper">📏 量上半身</button><button data-dim="lower">📏 量下半身</button>${three ? '<button data-dim="total">📏 量全身</button>' : ""}</div>
-      ${field("a1", label)}<p class="fb" id="ans-fb"></p><div class="row"><button class="primary" id="check" disabled>檢查答案</button></div><div class="resp" id="resp"></div></div>`;
+      ${field("a1", label)}<p class="fb" id="ans-fb"></p><div class="row act"><button class="primary" id="check" disabled>檢查答案</button></div><div class="resp act" id="resp"></div></div>`);
     return;
   }
   const isRange = id === "e1" || id === "e2";
-  const intro = real ? '<h2>(1) 猜測</h2><p class="muted">真實的身體:上半身是<b>頭頂到肚臍</b>,下半身是<b>肚臍到腳底</b>(不含鞋子)。打開透視鏡,找找肚臍和腳底在哪裡。</p>' : "";
+  const intro = real && s.quiz.step === 0 ? '<h2>(1) 猜測</h2><p class="muted">真實的身體:上半身是<b>頭頂到肚臍</b>,下半身是<b>肚臍到腳底</b>(不含鞋子)。打開透視鏡,找找肚臍和腳底在哪裡。</p>' : "";
   const choices = isRange ? ranges(id) : opts(id, id === "longer" ? WHICH : BIGGER);
-  $("#quiz").innerHTML = `<div class="card">${intro}<h3>${n}. ${question(id)}</h3>${choices}${isRange ? '<p class="muted">比值剛好落在區間端點時,相鄰的兩個區間都算對。</p>' : ""}
-    <div class="row"><button class="primary" id="lock" disabled>送出估計</button></div><div id="wait"></div></div>`;
+  addQuizCard(`<div class="card">${intro}<h3>${n}. ${question(id)}</h3>${choices}${isRange ? '<p class="muted">比值剛好落在區間端點時,相鄰的兩個區間都算對。</p>' : ""}
+    <div class="row act"><button class="primary" id="lock" disabled>送出估計</button></div><div class="act" id="wait"></div></div>`);
 }
 
 function lockEstimate() {
   $("#lock").hidden = true;
-  for (const el of document.querySelectorAll("[data-ans]")) el.disabled = true;
   $("#wait").innerHTML = '<p class="fb ok">等一下再和其他問題一起對答案</p><div class="row"><button class="primary" id="next">繼續</button></div>';
 }
 
@@ -712,8 +718,10 @@ function nextStep() {
   s.quiz.step++;
   renderQuiz();
   draw();
-  $("#quiz").scrollIntoView({ behavior: "smooth", block: "nearest" });
+  $("#quiz").lastElementChild.scrollIntoView({ behavior: "smooth", block: "nearest" });
 }
+
+const lockAnswers = () => document.querySelectorAll("#quiz [data-ans]").forEach((el) => { el.disabled = true; });
 
 function renderReview() {
   const q = s.quiz, three = s.level === 2;
@@ -727,7 +735,8 @@ function renderReview() {
   s.dims = { upper: true, lower: true, total: three };
   s.done[s.level] = true;
   nav();
-  $("#quiz").innerHTML = `<div class="card"><h2>對答案</h2>${html}<div class="resp"><div class="rb"><button class="go" id="done">繼續</button></div></div></div>`;
+  lockAnswers();
+  addQuizCard(`<div class="card"><h2>對答案</h2>${html}<div class="resp"><div class="rb"><button class="go" id="done">繼續</button></div></div></div>`);
 }
 
 function resp(o) {
@@ -787,6 +796,7 @@ function check() {
   const right = Math.abs(num("a1") - target) <= .0101;
   input.disabled = true;
   input.parentElement.className = "mkw " + (right ? "ok" : "no");
+  lockAnswers();
   $("#check").hidden = true;
   fb.textContent = "";
   const show = () => { s.dims = { upper: true, lower: true, total: level === 2 }; draw(); };
@@ -851,7 +861,7 @@ document.addEventListener("click", (e) => {
   else if (d.ans) {
     s.quiz[d.ans] = d.v;
     for (const b of document.querySelectorAll(`[data-ans="${d.ans}"]`)) b.classList.toggle("on", b === t);
-    $("#lock").disabled = false;
+    if ($("#lock") && d.ans === stepId()) $("#lock").disabled = false;
   }
   else if (d.dim) { s.dims[d.dim] = true; t.classList.add("on"); draw(); }
   else if (d.key) press(d.key);
