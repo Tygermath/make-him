@@ -427,7 +427,7 @@ function render() {
     p.innerHTML = `<div class="card"><h2>關卡3:褲子上緣</h2><p>調整褲子上緣的高度,調整到自己喜歡的樣貌。</p>${slider("waist", .46, .68, .005, s.waistRatio, "褲子上緣高度")}<div class="row"><button class="primary" id="confirm">確定</button></div></div><div id="quiz"></div>`;
     if (s.quiz) renderQuiz();
   } else if (s.level === 3) {
-    p.innerHTML = `<div class="card"><h2>關卡4:讓 R1 = R2</h2><p>調整褲子上緣的位置,使得 <b>R1 = R2</b>。</p><p class="muted">R1 = 長的部分 ÷ 短的部分<br>R2 = 全身長 ÷ 長的部分</p>${slider("waist", .46, .68, .0005, s.waistRatio, "褲子上緣高度")}<div class="results"><div class="result r1">R1<b id="v1"></b></div><div class="result r2">R2<b id="v2"></b></div></div><p class="fb" id="hint"></p><div class="row"><button class="primary" id="finish">確定</button></div></div><div id="conclusion"></div>`;
+    p.innerHTML = `<div class="card"><h2>關卡4:讓 R1 = R2</h2><p>調整褲子上緣的位置,使得 <b>R1 = R2</b>。鞋子高度也可以調整。</p><p class="muted">R1 = 長的部分 ÷ 短的部分<br>R2 = 全身長 ÷ 長的部分</p>${slider("waist", .46, .68, .0005, s.waistRatio, "褲子上緣高度")}${slider("shoe", 2, 30, .5, s.shoe, "鞋子高度")}<div class="results"><div class="result r1">R1<b id="v1"></b></div><div class="result r2">R2<b id="v2"></b></div></div><p class="fb" id="hint"></p><div class="row"><button class="primary" id="finish">確定</button></div></div><div id="conclusion"></div>`;
   } else {
     p.innerHTML = `<div class="card"><h2>關卡5:真實的身體比例</h2><p>先猜猜看,再動手計算:頭頂到肚臍、肚臍到腳底,兩段的比例是多少?</p></div><div id="quiz"></div>`;
     renderQuiz();
@@ -654,7 +654,7 @@ function finish() {
   s.done[3] = true;
   nav();
   draw();
-  for (const el of document.querySelectorAll("#waist, [data-step]")) el.disabled = true;
+  for (const el of document.querySelectorAll("#waist, #shoe, [data-step]")) el.disabled = true;
   $("#finish").hidden = true;
   $("#conclusion").innerHTML = `<div class="card gold"><h2>🏆 結論</h2><p class="big">滿足 R1 = R2 的分段比例稱為<br>「黃金比例」</p><p>全身 : 長的部分 = 長的部分 : 短的部分 ≈ <b>1.618</b></p><p class="muted">你調出的值:R1 = ${R1().toFixed(3)},R2 = ${R2().toFixed(3)}</p><div class="resp" id="resp"></div></div>`;
   resp({ ok: 1, why: "<p>設短的部分是 1、長的部分是 x,全身就是 x + 1。</p><p>R1 = x ÷ 1,R2 = (x + 1) ÷ x。R1 = R2 就是 x² = x + 1。</p><p>解得 x = (1 + √5) ÷ 2 ≈ <b>1.618</b>。</p>", cont: () => pass(3, first) });
